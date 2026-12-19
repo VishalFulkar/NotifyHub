@@ -26,6 +26,14 @@ export async function createUser(
     return result.rows[0];
 }
 
+export async function createUserPreferences(userId: string): Promise<void> {
+    await db.query(
+        `INSERT INTO user_preferences (user_id) VALUES ($1)
+         ON CONFLICT (user_id) DO NOTHING`,
+        [userId]
+    );
+}
+
 
 // Find user by email
 export async function getUserByEmail(email: string): Promise<User | null> {

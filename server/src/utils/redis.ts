@@ -1,6 +1,6 @@
-import Redis from 'redis';
+import { createClient } from 'redis';
 
-const redis = Redis.createClient({
+const redis = createClient({
     url: process.env.REDIS_URL || "redis://localhost:6379"
 });
 

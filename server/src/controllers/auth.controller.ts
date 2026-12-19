@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { createUser, getUserByEmail } from "../db/queries/users";
+import { createUser, getUserByEmail, createUserPreferences } from "../db/queries/users";
 
 export async function register(req: Request, res: Response) {
     const { name, email, password } = req.body;
@@ -21,6 +21,7 @@ export async function register(req: Request, res: Response) {
         const salt = await bcrypt.genSalt(10);
         const passwordHash = await bcrypt.hash(password, salt);
         const user = await createUser(email, passwordHash, name);
+        await createUserPreferences(user.id);
 
         const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET!, {
             expiresIn: "3d",
@@ -55,7 +56,7 @@ export async function login(req: Request, res: Response){
     try {
         const user = await getUserByEmail(email);
         if(!user){
-            return res.status(404).json({
+            return res.status(401).json({
                 message:"Invalid credentials",
             });
         }
