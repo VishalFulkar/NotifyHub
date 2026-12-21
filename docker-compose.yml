@@ -4,16 +4,14 @@ services:
     container_name: notifyhub-postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: notifications_db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: NotifyHub
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      # Runs every .sql file here once, when the volume is first created
-      - ./server/src/db/migrations:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d notifications_db"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d NotifyHub"]
       interval: 5s
       timeout: 3s
       retries: 10
